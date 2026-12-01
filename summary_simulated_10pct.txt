@@ -1,0 +1,14 @@
+SIMULATED BARRIERS - STRESS TEST
+DATA REPORT
+Nodes: 545   Edges: 624   Total street length: 33.74 km
+Edges with surface tag : 14 (2%)
+Edges with incline tag : 0 (0%)
+Steps edges            : 69
+Crossing edges         : 0
+  with kerb info       : 0
+Edges with wheelchair tag: 0
+
+RESULTS
+[wheelchair] route found: 14/30 | shortest route NOT usable: 26/30 | mean extra distance: 19.1% | nodes expanded Dijkstra 186 vs A* 80
+[walking_aid] route found: 30/30 | shortest route NOT usable: 0/30 | mean extra distance: 1.3% | nodes expanded Dijkstra 260 vs A* 99
+[standard] route found: 30/30 | shortest route NOT usable: 0/30 | mean extra distance: 0.0% | nodes expanded Dijkstra 254 vs A* 52
