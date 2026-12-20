@@ -96,8 +96,7 @@ table{border-collapse:collapse;width:100%;font-size:12px;margin-top:8px}td,th{pa
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 var map=L.map('map',{zoomControl:false});L.control.zoom({position:'bottomright'}).addTo(map);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; OpenStreetMap contributors &copy; CARTO'}).addTo(map);
-var G=null,lines=[],rl=L.layerGroup().addTo(map),pts=[],marks=[],gmode='real',mode='route',prof='wheelchair';
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);var G=null,lines=[],rl=L.layerGroup().addTo(map),pts=[],marks=[],gmode='real',mode='route',prof='wheelchair';
 var COL={ok:'#5f6368',steps:'#d93025',steep:'#f57c00',slope:'#e6c200',rough:'#8b5a2b',kerb:'#8e24aa'};
 var KNAME={ok:'No known barrier',steps:'Steps',steep:'Steep slope (>8.33%)',slope:'Moderate slope (5-8.33%)',rough:'Rough surface',kerb:'Raised kerb'};
 var $=function(id){return document.getElementById(id)};
