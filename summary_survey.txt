@@ -1,0 +1,13 @@
+DATA REPORT
+Nodes: 545   Edges: 624   Total street length: 33.74 km
+Edges with surface tag : 16 (3%)
+Edges with incline tag : 4 (1%)
+Steps edges            : 3
+Crossing edges         : 3
+  with kerb info       : 3
+Edges with wheelchair tag: 0
+
+RESULTS
+[wheelchair] route found: 28/30 | shortest route NOT usable: 3/30 | mean extra distance: 1.3% | nodes expanded Dijkstra 233 vs A* 76
+[walking_aid] route found: 30/30 | shortest route NOT usable: 0/30 | mean extra distance: 0.0% | nodes expanded Dijkstra 254 vs A* 72
+[standard] route found: 30/30 | shortest route NOT usable: 0/30 | mean extra distance: 0.0% | nodes expanded Dijkstra 254 vs A* 52

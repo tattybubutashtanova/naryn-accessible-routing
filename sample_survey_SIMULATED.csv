@@ -1,0 +1,13 @@
+id,lat,lon,type,value,source,note
+S01,41.428164,75.99451,steps,yes,SIMULATED,"test data, not measured"
+S02,41.428036,76.003919,steps,yes,SIMULATED,"test data, not measured"
+S03,41.426756,75.953006,steps,yes,SIMULATED,"test data, not measured"
+S04,41.428073,76.000568,slope_pct,3.5,SIMULATED,"test data, not measured"
+S05,41.427822,75.9902,slope_pct,6.2,SIMULATED,"test data, not measured"
+S06,41.426319,75.985258,slope_pct,9.1,SIMULATED,"test data, not measured"
+S07,41.424551,75.994608,slope_pct,11.0,SIMULATED,"test data, not measured"
+S08,41.429263,75.995308,kerb_height_cm,0.5,SIMULATED,"test data, not measured"
+S09,41.428513,75.990105,kerb_height_cm,4,SIMULATED,"test data, not measured"
+S10,41.425956,75.962687,kerb_height_cm,6,SIMULATED,"test data, not measured"
+S11,41.429243,75.996227,surface,gravel,SIMULATED,"test data, not measured"
+S12,41.426282,75.99786,surface,gravel,SIMULATED,"test data, not measured"

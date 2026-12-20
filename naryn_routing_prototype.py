@@ -18,6 +18,8 @@ Run:   pip install requests networkx matplotlib
 Options:
        python naryn_routing_prototype.py --file naryn_osm.json     (use a saved/offline data file)
        python naryn_routing_prototype.py --simulate 0.1            (stress test: 10% simulated barriers)
+       python naryn_routing_prototype.py --survey survey.csv       (apply field-survey measurements, see survey.py)
+       python naryn_routing_prototype.py --pilot                   (crop the graph to PILOT_BBOX)
 Edit BBOX below if the map does not cover your pilot area.
 NOTE: Slope/surface values missing from OpenStreetMap are NOT guessed: they are counted as
 "unknown" and will be filled by my field survey (that is the point of the project).
@@ -38,6 +40,9 @@ OVERPASS_URLS = ["https://overpass-api.de/api/interpreter",
                  "https://overpass.kumi.systems/api/interpreter"]
 HEADERS = {"User-Agent": "NarynAccessible-FYP/0.1 (UCA student final year project)",
            "Accept": "*/*"}
+# Pilot area for the field survey: (south, west, north, east). None = use the whole downloaded map.
+# Used with the --pilot option. Bounded by Orozbakova (N), Sovetskaya (S), Shuler (W), Chanacheva (E).
+PILOT_BBOX = None
 CACHE = "naryn_osm.json"
 N_PAIRS = 30
 SEED = 1
@@ -134,7 +139,7 @@ def build_graph(data):
             else: kerb = "unknown"
             attrs = dict(length=L, highway=hw, surface=t.get("surface"),
                          incline=parse_incline(t.get("incline")), steps=is_steps,
-                         crossing=is_cross, kerb=kerb, wheelchair=t.get("wheelchair"))
+                         crossing=is_cross, kerb=kerb, wheelchair=t.get("wheelchair"), name=t.get("name"))
             if G.has_edge(u, v) and G[u][v]["length"] <= L: continue
             G.add_edge(u, v, **attrs)
     for n in G.nodes: G.nodes[n]["pos"] = nodes[n][:2]
@@ -152,6 +157,14 @@ def simulate_barriers(G, frac, seed=7):
 def largest_component(G):
     comp = max(nx.connected_components(G), key=len)
     return G.subgraph(comp).copy()
+
+def crop_to_bbox(G, bbox):
+    """Keep only the nodes inside bbox = (south, west, north, east), then the largest connected part.
+    Used to cut the 34 km downloaded map down to the pilot area (about 4 km) that I will survey."""
+    south, west, north, east = bbox
+    keep = [n for n, d in G.nodes(data=True)
+            if south <= d["pos"][0] <= north and west <= d["pos"][1] <= east]
+    return largest_component(G.subgraph(keep).copy())
 
 def data_report(G):
     E = list(G.edges(data=True)); n = len(E)
@@ -303,15 +316,23 @@ def main():
     data = load_data(path)
     global TAG, TITLE
     G = build_graph(data)
+    if "--survey" in sys.argv:                      # field-survey measurements from a CSV file
+        import survey
+        rows = survey.load_survey(sys.argv[sys.argv.index("--survey") + 1])
+        print("SURVEY IMPORT:", survey.apply_survey(G, rows))
+        TAG += "_survey"
     if "--simulate" in sys.argv:
         frac = float(sys.argv[sys.argv.index("--simulate") + 1])
         G = simulate_barriers(G, frac)
-        TAG = f"_simulated_{int(frac*100)}pct"
+        TAG += f"_simulated_{int(frac*100)}pct"
         TITLE = f"SIMULATED barriers on {int(frac*100)}% of edges (stress test, not real data); red = steps"
     G = largest_component(G)
+    if "--pilot" in sys.argv:
+        if PILOT_BBOX is None: raise SystemExit("PILOT_BBOX is not set in the script yet.")
+        G = crop_to_bbox(G, PILOT_BBOX); TAG += "_pilot"; TITLE = "PILOT AREA: " + TITLE
     rep = data_report(G); print("\nDATA REPORT\n" + rep)
     pairs, rows = run(G); summ = summarize(rows); print("\nRESULTS (30 pairs x 3 profiles)\n" + summ)
-    open(f"summary{TAG}.txt", "w", encoding="utf-8").write(("SIMULATED BARRIERS - STRESS TEST\n" if TAG else "") + "DATA REPORT\n" + rep + "\n\nRESULTS\n" + summ + "\n")
+    open(f"summary{TAG}.txt", "w", encoding="utf-8").write(("SIMULATED BARRIERS - STRESS TEST\n" if "--simulate" in sys.argv else "") + "DATA REPORT\n" + rep + "\n\nRESULTS\n" + summ + "\n")
     draw(G, pairs)
     print(f"\nSaved: results{TAG}.csv, summary{TAG}.txt, result_map{TAG}.png")
 
