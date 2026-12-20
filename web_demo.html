@@ -3,124 +3,174 @@
 <title>Naryn Accessible: route demo</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--navy:#1E2A5A;--cream:#FFF7EA;--coral:#F2603C;--teal:#12A594;--sun:#FFC633}
-*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Calibri,Arial,sans-serif;color:var(--navy);background:var(--cream);display:flex;height:100vh}
-#side{width:380px;padding:16px;overflow:auto;background:var(--cream);border-right:3px solid var(--coral)}
-#map{flex:1}
-h1{font-size:21px;margin:0 0 2px}.sub{font-size:12px;margin:0 0 10px;opacity:.8}
-label{display:block;font-weight:600;margin:10px 0 3px;font-size:13px}
-select,button{width:100%;padding:8px;font-size:14px;border-radius:8px;border:2px solid var(--navy);background:#fff;color:var(--navy)}
-button{background:var(--navy);color:#fff;cursor:pointer;margin-top:8px}button.alt{background:#fff;color:var(--navy)}
-.row{display:flex;gap:8px}.row>*{flex:1}
-.radio{display:flex;gap:6px;font-weight:600;font-size:13px;margin:4px 0}.radio label{margin:0;font-weight:600;display:flex;gap:4px;align-items:center}
-#hint,.card{margin-top:10px;padding:10px;border-radius:10px;background:#fff;border-left:6px solid var(--teal);font-size:13px;line-height:1.45}
-.card.warn{border-left-color:var(--coral)}.card b{font-size:14px}
-#hint{border-left-color:var(--sun)}
-.sw{display:inline-block;width:26px;height:0;border-top:5px solid;vertical-align:middle;margin-right:6px}
-table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:3px 4px;border-bottom:1px solid #e6dccb;text-align:left}th{background:var(--navy);color:#fff}
-.small{font-size:11px;opacity:.75;margin-top:12px}
-.badge{display:inline-block;background:var(--coral);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px}
-.blk{color:#c00;font-weight:700}
+:root{--blue:#1a73e8;--ink:#202124;--grey:#5f6368;--line:#dadce0;--bg:#fff;--soft:#f1f3f4;--red:#d93025;--green:#188038;--amber:#f9ab00}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Roboto,"Segoe UI",Arial,sans-serif;color:var(--ink);font-size:14px}
+#map{position:absolute;inset:0;background:#e8eaed}
+.card{background:var(--bg);border-radius:12px;box-shadow:0 2px 6px rgba(60,64,67,.3),0 1px 2px rgba(60,64,67,.3)}
+#panel{position:absolute;z-index:1000;top:12px;left:12px;width:376px;max-height:calc(100% - 24px);overflow:auto;padding:0}
+#panel .pad{padding:14px 16px}
+.brand{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+.logo{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
+.brand b{font-size:17px;font-weight:500}.brand span{display:block;font-size:11px;color:var(--grey)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-top:6px}
+.tab{flex:1;padding:10px 4px;text-align:center;cursor:pointer;color:var(--grey);font-weight:500;border-bottom:3px solid transparent}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.fields{position:relative;padding:12px 16px 4px}
+.fld{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:8px;background:#fff;color:var(--grey)}
+.fld.set{color:var(--ink)}.fld.next{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}.dotA{background:#fff;border:3px solid var(--green)}.dotB{background:var(--red)}
+.swap{position:absolute;right:22px;top:50%;transform:translateY(-35%);width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--grey);font-size:15px}
+.fld span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chips{display:flex;gap:8px;padding:6px 16px 12px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:18px;border:1px solid var(--line);cursor:pointer;background:#fff;color:var(--ink);font-size:13px}
+.chip.on{background:#e8f0fe;border-color:#d2e3fc;color:var(--blue);font-weight:500}
+.hint{margin:0 16px 12px;padding:9px 12px;background:var(--soft);border-radius:8px;color:var(--grey);font-size:13px;line-height:1.4}
+#result,#edge,#benchbox{padding:0 16px 4px}
+.res{border-top:1px solid var(--line);padding:12px 0}
+.big{font-size:26px;font-weight:400;line-height:1.1}.big small{font-size:14px;color:var(--grey)}
+.meta{color:var(--grey);margin-top:4px;line-height:1.5}
+.ok{color:var(--green);font-weight:500}.bad{color:var(--red);font-weight:500}.warn{color:#b06000;font-weight:500}
+.badge{display:inline-block;background:#fce8e6;color:var(--red);font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.err{border-top:1px solid var(--line);padding:12px 0;color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:12px;margin-top:8px}td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--grey);font-weight:500}
+.btnrow{display:flex;gap:8px;padding:4px 16px 14px}
+.btn{flex:1;padding:9px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--blue);font-weight:500;cursor:pointer;font-size:13px}
+.btn.fill{background:var(--blue);color:#fff;border-color:var(--blue)}
+.foot{padding:0 16px 12px;font-size:11px;color:var(--grey);line-height:1.4}
+#bl{position:absolute;z-index:1000;left:400px;bottom:28px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#layers{padding:8px;display:flex;gap:6px;align-items:stretch}
+.lay{padding:8px 11px;border-radius:8px;border:2px solid transparent;cursor:pointer;font-size:12px;line-height:1.25;background:var(--soft);color:var(--ink);max-width:118px}
+.lay.on{border-color:var(--blue);background:#e8f0fe}.lay b{display:block;font-weight:500}.lay span{color:var(--grey);font-size:11px}
+#legend{padding:10px 12px;font-size:12px;line-height:1.7;display:none}
+#legend i{display:inline-block;width:22px;height:0;border-top:5px solid;vertical-align:middle;margin-right:8px;border-radius:3px}
+#legbtn{padding:5px 12px;border-radius:14px;font-size:12px;cursor:pointer;color:var(--blue);font-weight:500}
+.leaflet-bottom.leaflet-right{margin-bottom:6px}
+.pin{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);margin:-28px 0 0 -14px}
+.pin b{display:block;transform:rotate(45deg);color:#fff;text-align:center;line-height:24px;font-size:12px}
+@media(max-width:900px){#panel{width:calc(100% - 24px);max-height:50%}#bl{left:12px;right:12px}#layers{flex-wrap:wrap}}
 </style></head><body>
-<div id="side">
-<h1>Naryn Accessible</h1><p class="sub">Accessibility-aware route planner, prototype v0.2 &middot; <span id="stats"></span></p>
-
-<label for="gm">1. Graph (data source)</label>
-<select id="gm">
-<option value="real">Real: OpenStreetMap only</option>
-<option value="sim">Stress test: 10% simulated steps</option>
-<option value="custom">Custom: survey file + my edits (simulated)</option>
-</select>
-<div id="gmnote" class="small"></div>
-
-<label>2. What do you want to do?</label>
-<div class="radio"><label><input type="radio" name="m" value="route" checked> Plan a route</label>
-<label><input type="radio" name="m" value="edit"> Inspect / edit streets</label></div>
-
-<label for="prof">Mobility profile</label>
-<select id="prof"><option value="wheelchair">Wheelchair user</option><option value="walking_aid">Walking aid</option><option value="standard">Standard pedestrian</option></select>
-
-<div id="hint"></div>
-<div class="row"><button class="alt" id="reset">Clear route</button><button id="bench">Run 30-trip benchmark</button></div>
-<div id="result"></div>
-<div id="edge"></div>
-<div id="benchbox"></div>
-
-<div class="card" style="border-left-color:var(--navy);margin-top:12px">
-<div><span class="sw" style="border-color:#1f77b4"></span>Shortest route</div>
-<div><span class="sw" style="border-color:#12A594;border-top-style:dashed"></span>Accessible route</div>
-<div><span class="sw" style="border-color:#F2A100;border-top-style:dotted"></span>Advisory (no barrier-free route)</div>
-<div><span class="sw" style="border-color:#e00000"></span>Steps &nbsp;<span class="sw" style="border-color:#8e44ad"></span>Raised kerb &nbsp;<span class="sw" style="border-color:#ff7f00"></span>Steep &gt;8.33%</div>
-<div><span class="sw" style="border-color:#e6c200"></span>Slope 5&ndash;8.33% &nbsp;<span class="sw" style="border-color:#8b5a2b"></span>Rough surface</div>
-</div>
-<p class="small">Data: &copy; OpenStreetMap contributors (ODbL). Slopes, surfaces and kerbs are not yet surveyed: OpenStreetMap has almost none for Naryn. Barriers in the "Stress test" and "Custom" graphs are <b>simulated</b>, not real measurements. The field survey will replace them.</p>
-</div>
 <div id="map"></div>
+
+<div id="panel" class="card">
+ <div class="brand"><div class="logo">&#9855;</div><div><b>Naryn Accessible</b><span>Accessible route planner &middot; prototype v0.2 &middot; <em id="stats"></em></span></div></div>
+ <div class="tabs"><div class="tab on" id="tabRoute">Route</div><div class="tab" id="tabEdit">Inspect / edit</div></div>
+ <div id="routeBox">
+  <div class="fields">
+   <div class="fld next" id="fA"><div class="dot dotA"></div><span id="tA">Choose start point on the map</span></div>
+   <div class="fld" id="fB"><div class="dot dotB"></div><span id="tB">Choose destination</span></div>
+   <button class="swap" id="swap" title="Swap start and destination">&#8645;</button>
+  </div>
+  <div class="chips" id="chips">
+   <div class="chip on" data-p="wheelchair">&#9855; Wheelchair</div>
+   <div class="chip" data-p="walking_aid">&#129455; Walking aid</div>
+   <div class="chip" data-p="standard">&#128694; Pedestrian</div>
+  </div>
+ </div>
+ <div class="hint" id="hint"></div>
+ <div id="result"></div>
+ <div id="edge"></div>
+ <div class="btnrow"><button class="btn" id="reset">Clear</button><button class="btn fill" id="bench">30-trip benchmark</button></div>
+ <div id="benchbox"></div>
+ <div class="foot">Data &copy; OpenStreetMap contributors. Slopes, surfaces and kerbs are not surveyed yet. Barriers in <b>Stress test</b> and <b>Custom</b> are <b>simulated</b>, not measurements.</div>
+</div>
+
+<div id="bl">
+<div id="legend" class="card">
+ <div><i style="border-color:#1a73e8"></i>Accessible route</div>
+ <div><i style="border-color:#80868b;border-top-style:dashed"></i>Shortest route</div>
+ <div><i style="border-color:#f9ab00;border-top-style:dotted"></i>Advisory (no barrier-free route)</div>
+ <div><i style="border-color:#d93025"></i>Steps &nbsp;<i style="border-color:#8e24aa"></i>Raised kerb</div>
+ <div><i style="border-color:#f57c00"></i>Steep &gt; 8.33% &nbsp;<i style="border-color:#e6c200"></i>Slope 5&ndash;8.33%</div>
+ <div><i style="border-color:#8b5a2b"></i>Rough surface</div>
+</div>
+<div id="legbtn" class="card">Legend</div>
+<div id="layers" class="card">
+ <div class="lay on" data-g="real"><b>Real data</b><span>OpenStreetMap only</span></div>
+ <div class="lay" data-g="sim"><b>Stress test</b><span>10% steps, simulated</span></div>
+ <div class="lay" data-g="custom"><b>Custom</b><span>survey + edits, simulated</span></div>
+</div>
+</div>
+<div id="gmnote" style="display:none"></div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var map=L.map('map');
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-var G=null,lines=[],rl=L.layerGroup().addTo(map),pts=[],gmode='real',mode='route';
-var COL={ok:'#9a9a9a',steps:'#e00000',steep:'#ff7f00',slope:'#e6c200',rough:'#8b5a2b',kerb:'#8e44ad'};
+var map=L.map('map',{zoomControl:false});L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; OpenStreetMap contributors &copy; CARTO'}).addTo(map);
+var G=null,lines=[],rl=L.layerGroup().addTo(map),pts=[],marks=[],gmode='real',mode='route',prof='wheelchair';
+var COL={ok:'#5f6368',steps:'#d93025',steep:'#f57c00',slope:'#e6c200',rough:'#8b5a2b',kerb:'#8e24aa'};
 var KNAME={ok:'No known barrier',steps:'Steps',steep:'Steep slope (>8.33%)',slope:'Moderate slope (5-8.33%)',rough:'Rough surface',kerb:'Raised kerb'};
-var GNOTE={real:'Only what OpenStreetMap knows. It has almost no accessibility data, so wheelchair routes are nearly the same as the shortest routes.',
- sim:'SIMULATED stress test: a random 10% of street pieces are marked as steps.',
- custom:'SIMULATED test data: optional survey CSV plus barriers you add. In "Inspect / edit" mode, click a street piece to change its barrier.'};
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
-function style(k){return {color:COL[k],weight:k==='ok'?4:6,opacity:k==='ok'?.55:.95}}
+function style(k){return k==='ok'?{color:COL.ok,weight:5,opacity:.12}:{color:COL[k],weight:6,opacity:.95}}
 function recolor(){lines.forEach(function(l,i){l.setStyle(style(G.kinds[gmode][i]))})}
-function sim(){return gmode!=='real'?' <span class="badge">SIMULATED data</span>':''}
-function hint(){$('hint').innerHTML=mode==='route'?(pts.length===0?'Click the map to set the <b>start</b>, then the <b>end</b>.':pts.length===1?'Now click the <b>end</b> point.':'Click the map again to start a new route.')
- :(gmode==='custom'?'Click a street piece to <b>change its barrier</b> (none &rarr; steps &rarr; steep &rarr; slope &rarr; rough &rarr; kerb).':'Click a street piece to <b>inspect</b> it. Switch the graph to "Custom" to edit.');}
+function sim(){return gmode!=='real'?'<span class="badge">SIMULATED</span>':''}
+function ll(p){return p.lat.toFixed(5)+', '+p.lng.toFixed(5)}
+function fields(){
+ $('tA').textContent=pts[0]?'Start: '+ll(pts[0]):'Choose start point on the map';$('fA').className='fld'+(pts[0]?' set':'')+(pts.length===0?' next':'');
+ $('tB').textContent=pts[1]?'Destination: '+ll(pts[1]):'Choose destination';$('fB').className='fld'+(pts[1]?' set':'')+(pts.length===1?' next':'');}
+function hint(){var h=$('hint');
+ if(mode==='route'){h.style.display='block';h.innerHTML=pts.length===0?'Click the map to set the <b>start</b>.':pts.length===1?'Now click the <b>destination</b>.':'Drag the pins to change the route, or click the map to start again.'}
+ else{h.style.display='block';h.innerHTML=gmode==='custom'?'Click a coloured street piece to <b>change its barrier</b> (none, steps, steep, slope, rough, kerb). Edits are simulated.':'Click a street piece to <b>inspect</b> its cost. Switch to <b>Custom</b> (bottom left) to edit.'}}
 fetch('/graph').then(function(r){return r.json()}).then(function(g){
  G=g;map.fitBounds(g.bounds);$('stats').textContent=g.stats.nodes+' points, '+g.stats.edges+' segments';
- g.geom.forEach(function(c,i){var l=L.polyline([[c[0],c[1]],[c[2],c[3]]],style(g.kinds[gmode][i])).addTo(map);l.on('click',function(){edgeClick(i)});lines.push(l)});
- if(g.survey)$('gmnote').textContent+=' Survey file: '+g.survey.applied+' of '+g.survey.rows+' rows applied ('+g.survey.simulated_rows+' simulated, '+g.survey.field_rows+' field).';
- $('gmnote').textContent=GNOTE[gmode]+$('gmnote').textContent;hint();});
-function clearRoute(){rl.clearLayers();pts=[];$('result').innerHTML='';hint()}
-$('reset').onclick=clearRoute;
-$('gm').onchange=function(){gmode=this.value;$('gmnote').textContent=GNOTE[gmode];recolor();$('edge').innerHTML='';$('benchbox').innerHTML='';if(pts.length==2)route();hint()};
-document.getElementsByName('m').forEach(function(r){r.onchange=function(){mode=this.value;clearRoute();$('edge').innerHTML='';hint()}});
-$('prof').onchange=function(){if(pts.length==2)route()};
+ g.geom.forEach(function(c,i){var l=L.polyline([[c[0],c[1]],[c[2],c[3]]],style(g.kinds[gmode][i])).addTo(map);l.on('click',function(e){L.DomEvent.stopPropagation(e);edgeClick(i)});lines.push(l)});
+ fields();hint();});
+function pin(p,letter,color,idx){
+ var m=L.marker(p,{draggable:true,icon:L.divIcon({className:'',html:'<div class="pin" style="background:'+color+'"><b>'+letter+'</b></div>',iconSize:[0,0]})}).addTo(map);
+ m.on('dragend',function(){pts[idx]=m.getLatLng();fields();if(pts.length===2)route()});return m}
+function clearMarks(){marks.forEach(function(m){map.removeLayer(m)});marks=[]}
+function clearRoute(){rl.clearLayers();clearMarks();pts=[];$('result').innerHTML='';fields();hint()}
+$('reset').onclick=function(){clearRoute();$('edge').innerHTML='';$('benchbox').innerHTML=''};
+$('swap').onclick=function(){if(pts.length===2){pts=[pts[1],pts[0]];clearMarks();marks=[pin(pts[0],'A','#188038',0),pin(pts[1],'B','#d93025',1)];fields();route()}};
+function setMode(m){mode=m;$('tabRoute').className='tab'+(m==='route'?' on':'');$('tabEdit').className='tab'+(m==='edit'?' on':'');
+ $('routeBox').style.display=m==='route'?'block':'none';clearRoute();$('edge').innerHTML='';hint()}
+$('tabRoute').onclick=function(){setMode('route')};$('tabEdit').onclick=function(){setMode('edit')};
+Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(c){c.onclick=function(){prof=c.getAttribute('data-p');
+ Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(x){x.className='chip'+(x===c?' on':'')});if(pts.length===2)route()}});
+Array.prototype.forEach.call(document.querySelectorAll('.lay'),function(c){c.onclick=function(){gmode=c.getAttribute('data-g');
+ Array.prototype.forEach.call(document.querySelectorAll('.lay'),function(x){x.className='lay'+(x===c?' on':'')});
+ recolor();$('edge').innerHTML='';$('benchbox').innerHTML='';if(pts.length==2)route();hint()}});
+$('legbtn').onclick=function(){var l=$('legend');l.style.display=l.style.display==='block'?'none':'block'};
 map.on('click',function(e){
  if(mode!=='route')return;
- if(pts.length>=2){rl.clearLayers();pts=[];$('result').innerHTML=''}
- pts.push(e.latlng);
- L.circleMarker(e.latlng,{radius:9,color:'#000',fillColor:pts.length==1?'#000':'#FFC633',fillOpacity:1,weight:2}).addTo(rl);
- if(pts.length==2)route();hint();});
-function line(c,color,dash,w){return L.polyline(c,{color:color,weight:w||6,dashArray:dash,opacity:.95,interactive:false}).addTo(rl)}
+ if(pts.length>=2){rl.clearLayers();clearMarks();pts=[];$('result').innerHTML=''}
+ pts.push(e.latlng);marks.push(pin(e.latlng,pts.length===1?'A':'B',pts.length===1?'#188038':'#d93025',pts.length-1));
+ fields();if(pts.length==2)route();hint();});
+function line(c,color,dash,w,op){return L.polyline(c,{color:color,weight:w,dashArray:dash,opacity:op||.95,lineCap:'round',interactive:false}).addTo(rl)}
 function route(){
- var a=pts[0],b=pts[1],prof=$('prof').value;
+ var a=pts[0],b=pts[1];
  fetch('/route?lat1='+a.lat+'&lon1='+a.lng+'&lat2='+b.lat+'&lon2='+b.lng+'&profile='+prof+'&mode='+gmode).then(function(r){return r.json()}).then(function(d){
-  rl.clearLayers();[a,b].forEach(function(p,i){L.circleMarker(p,{radius:9,color:'#000',fillColor:i?'#FFC633':'#000',fillOpacity:1,weight:2}).addTo(rl)});
-  if(d.error){$('result').innerHTML='<div class="card warn">'+esc(d.error)+'</div>';return}
-  line(d.shortest.coords,'#1f77b4',null,6);var S=d.shortest,h='';
-  if(d.kind==='same'){h='<div class="card"><b>Standard pedestrian</b>'+sim()+'<br>Shortest route: '+S.length_m+' m</div>'}
-  else if(d.kind==='accessible'){line(d.route.coords,'#12A594','10 8',5);
-   h='<div class="card"><b>Accessible route found</b>'+sim()+'<br>Length: '+d.route.length_m+' m ('+(d.route.extra_pct>=0?'+':'')+d.route.extra_pct+'% vs shortest, '+S.length_m+' m)<br>Steps on route: '+d.route.steps+'<br>Points examined by A*: '+d.route.expanded+'<br>'
-   +(S.usable?'The shortest route is also usable for this profile.':'<b>The shortest route is NOT usable</b> for this profile (it contains a hard barrier).')+'</div>'}
-  else{line(d.advisory.coords,'#F2A100','2 10',6);
-   h='<div class="card warn"><b>No barrier-free route</b>'+sim()+'<br>Every connection between these points contains a hard barrier for this profile. Showing the least-bad route as an <b>advisory</b> only: '+d.advisory.blocked_segments+' blocked segment(s), '+d.advisory.length_m+' m. Do not treat it as accessible.</div>'}
+  rl.clearLayers();
+  if(d.error){$('result').innerHTML='<div class="err">'+esc(d.error)+'</div>';return}
+  var S=d.shortest,h='';
+  if(d.kind==='same'){line(S.coords,'#1a73e8',null,7);
+   h='<div class="res"><div class="big">'+S.length_m+' <small>m</small>'+sim()+'</div><div class="meta">Standard pedestrian, shortest route</div></div>'}
+  else if(d.kind==='accessible'){
+   if(!S.usable){line(S.coords,'#80868b','2 9',4,.8)}
+   line(d.route.coords,'#fff',null,10,1);line(d.route.coords,'#1a73e8',null,6);
+   h='<div class="res"><div class="big">'+d.route.length_m+' <small>m</small>'+sim()+'</div>'
+   +'<div class="meta"><span class="ok">Accessible route found</span><br>'+(d.route.extra_pct>=0?'+':'')+d.route.extra_pct+'% vs shortest ('+S.length_m+' m) &middot; steps on route: '+d.route.steps+'<br>Points examined by A*: '+d.route.expanded+'<br>'
+   +(S.usable?'The shortest route is also usable for this profile.':'<span class="bad">The shortest route (grey dashed) is NOT usable</span> for this profile: it has a hard barrier.')+'</div></div>'}
+  else{line(d.advisory.coords,'#f9ab00','2 10',6);
+   h='<div class="res"><div class="big warn">No barrier-free route'+sim()+'</div><div class="meta">Every connection contains a hard barrier for this profile. The orange dotted line is the least-bad route, an <b>advisory</b> only: '+d.advisory.blocked_segments+' blocked segment(s), '+d.advisory.length_m+' m. Do not treat it as accessible.</div></div>'}
   $('result').innerHTML=h;hint();});}
 function edgeClick(i){
  if(mode!=='edit')return;
  if(gmode==='custom'){fetch('/edit',{method:'POST',body:JSON.stringify({idx:i})}).then(function(r){return r.json()}).then(function(d){
-   if(d.error){$('edge').innerHTML='<div class="card warn">'+esc(d.error)+'</div>';return}
+   if(d.error){$('edge').innerHTML='<div class="err">'+esc(d.error)+'</div>';return}
    G.kinds.custom[i]=d.kind;lines[i].setStyle(style(d.kind));showEdge(d.info,true)})}
  else{fetch('/edge?idx='+i+'&mode='+gmode).then(function(r){return r.json()}).then(function(d){showEdge(d,false)})}}
 function showEdge(d,edited){
- var c=function(v){return v===null?'<span class="blk">BLOCKED</span>':v+' m'};
- $('edge').innerHTML='<div class="card"><b>Street piece #'+d.idx+(d.name?' &middot; '+esc(d.name):'')+'</b>'+(edited?' <span class="badge">edited: '+d.edit+'</span>':'')+'<br>'
-  +'Length '+d.length_m+' m &middot; type '+esc(d.highway)+' &middot; surface '+esc(d.surface||'unknown')+'<br>'
-  +'Slope '+(d.incline===null?'unknown':d.incline+'%')+' &middot; steps '+(d.steps?'yes':'no')+' &middot; kerb '+esc(d.kerb||'n/a')+'<br>'
-  +(d.survey.length?'Survey: '+esc(d.survey.join(', '))+'<br>':'')
-  +'Status: <b>'+KNAME[d.kind]+'</b><table style="margin-top:6px"><tr><th>Profile</th><th>Cost (effective metres)</th></tr>'
-  +'<tr><td>Wheelchair</td><td>'+c(d.costs.wheelchair)+'</td></tr><tr><td>Walking aid</td><td>'+c(d.costs.walking_aid)+'</td></tr><tr><td>Standard</td><td>'+c(d.costs.standard)+'</td></tr></table></div>'}
+ var c=function(v){return v===null?'<span class="bad">BLOCKED</span>':v+' m'};
+ $('edge').innerHTML='<div class="res"><div class="big" style="font-size:17px">Street piece #'+d.idx+(d.name?' &middot; '+esc(d.name):'')+(edited?'<span class="badge">edited: '+d.edit+'</span>':'')+'</div><div class="meta">'
+  +d.length_m+' m &middot; '+esc(d.highway)+' &middot; surface '+esc(d.surface||'unknown')+'<br>Slope '+(d.incline===null?'unknown':d.incline+'%')+' &middot; steps '+(d.steps?'yes':'no')+' &middot; kerb '+esc(d.kerb||'n/a')+'<br>'
+  +(d.survey.length?'Survey: '+esc(d.survey.join(', '))+'<br>':'')+'Status: <b>'+KNAME[d.kind]+'</b></div>'
+  +'<table><tr><th>Profile</th><th>Cost (effective metres)</th></tr><tr><td>Wheelchair</td><td>'+c(d.costs.wheelchair)+'</td></tr><tr><td>Walking aid</td><td>'+c(d.costs.walking_aid)+'</td></tr><tr><td>Standard</td><td>'+c(d.costs.standard)+'</td></tr></table></div>'}
 $('bench').onclick=function(){
- $('benchbox').innerHTML='<div class="card">Running 30 trips x 3 profiles ...</div>';
+ $('benchbox').innerHTML='<div class="res">Running 30 trips &times; 3 profiles ...</div>';
  fetch('/benchmark?mode='+gmode).then(function(r){return r.json()}).then(function(rows){
-  var t='<div class="card"><b>Benchmark: 30 random trips</b>'+sim()+'<table style="margin-top:6px"><tr><th>Profile</th><th>Found</th><th>Shortest unusable</th><th>Extra dist.</th><th>Points D / A*</th><th>ms D / A*</th></tr>';
+  var t='<div class="res"><div class="big" style="font-size:17px">Benchmark: 30 random trips'+sim()+'</div><table><tr><th>Profile</th><th>Found</th><th>Shortest unusable</th><th>Extra dist.</th><th>Points D / A*</th><th>ms D / A*</th></tr>';
   rows.forEach(function(r){t+='<tr><td>'+r.profile+'</td><td>'+r.found+'/'+r.trips+'</td><td>'+r.shortest_unusable+'/'+r.trips+'</td><td>'+r.mean_extra_pct+'%</td><td>'+r.dijkstra_expanded+' / '+r.astar_expanded+'</td><td>'+r.dijkstra_ms+' / '+r.astar_ms+'</td></tr>'});
-  $('benchbox').innerHTML=t+'</table><div class="small">D = Dijkstra, A* = A-star. Both always return the same cost (checked in the code).</div></div>'});};
+  $('benchbox').innerHTML=t+'</table><div class="meta" style="font-size:11px">D = Dijkstra, A* = A-star. Both always return the same cost (checked in the code).</div></div>'});};
 </script></body></html>
